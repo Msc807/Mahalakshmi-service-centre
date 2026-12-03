@@ -49,7 +49,11 @@ footer{text-align:center;color:var(--muted);padding:22px;font-size:13px}
 </section>
 <section class="panel hidden" id="adminPanel">
 <h2 data-en="Admin Dashboard" data-ta="நிர்வாக டாஷ்போர்டு">Admin Dashboard</h2><p class="sub" data-en="Sign in with your Supabase admin account to view bookings." data-ta="முன்பதிவுகளைப் பார்க்க Supabase நிர்வாகக் கணக்கில் உள்நுழையவும்.">Sign in with your Supabase admin account to view bookings.</p>
-<form id="loginForm"><div class="grid"><div class="field"><label for="email">Admin email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div></div><div class="adminrow"><button class="primary" type="submit" id="loginBtn">Sign in</button><button class="primary hidden" type="button" id="logoutBtn">Sign out</button><button class="primary hidden" type="button" id="refreshBtn">Refresh bookings</button></div><div class="status" id="adminStatus" role="status"></div></form><div id="bookingList"></div>
+<form id="loginForm"><div class="grid"><div class="field"><label for="email">Admin email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div></div><div class="adminrow"><button class="primary" type="submit" id="loginBtn">Sign in</button><button class="primary hidden" type="button" id="logoutBtn">Sign out</button><button class="primary hidden" type="button" id="refreshBtn">Refresh bookings</button></div><div class="status" id="adminStatus" role="status"></div></form><div id="historyTools" class="adminrow hidden" style="align-items:end;border-top:1px solid var(--line);padding-top:14px;margin-top:16px">
+<div class="field" style="flex:1;min-width:190px"><label for="historyPhone" data-en="Search customer history by mobile number" data-ta="மொபைல் எண் மூலம் வாடிக்கையாளர் வரலாற்றைத் தேடுங்கள்">Search customer history by mobile number</label><input id="historyPhone" type="tel" inputmode="tel" maxlength="18" placeholder="Enter mobile number"></div>
+<button class="primary" type="button" id="historySearchBtn" data-en="Search history" data-ta="வரலாற்றைத் தேடு">Search history</button>
+<button class="primary" type="button" id="historyAllBtn" data-en="Show all bookings" data-ta="அனைத்து முன்பதிவுகளையும் காட்டு">Show all bookings</button>
+</div><div id="bookingList"></div>
 </section>
 </main><footer>© <span id="year"></span> Mahalakshmi Service Centre</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -73,7 +77,7 @@ const data={customer_name:$('customer').value.trim(),phone:$('phone').value.trim
 try{const {error}=await db.from('service_bookings').insert(data);if(error)throw error;$('bookingForm').reset();showStatus(status,lang==='en'?'Booking submitted successfully. We will contact you soon.':'முன்பதிவு வெற்றிகரமாக பதிவு செய்யப்பட்டது. விரைவில் தொடர்புகொள்கிறோம்.','ok');}
 catch(err){console.error(err);showStatus(status,(lang==='en'?'Could not submit booking: ':'முன்பதிவு செய்ய முடியவில்லை: ')+(err.message||'Please check database access settings.'),'err');}
 finally{btn.disabled=false;btn.textContent=lang==='en'?'Submit Booking':'முன்பதிவை சமர்ப்பிக்கவும்';}});
-async function loadBookings(){
+async function loadBookings(phoneSearch=''){
  const list=$('bookingList'), refresh=$('refreshBtn');
  if(!list)return;
  list.textContent=lang==='en'?'Loading bookings…':'முன்பதிவுகள் ஏற்றப்படுகின்றன…';
@@ -81,7 +85,7 @@ async function loadBookings(){
  let timer;
  try{
   const result=await Promise.race([
-   db.from('service_bookings').select('*').order('created_at',{ascending:false}).limit(100),
+   (()=>{let q=db.from('service_bookings').select('*').order('created_at',{ascending:false}).limit(100);if(phoneSearch)q=q.ilike('phone','%'+phoneSearch+'%');return q;})(),
    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Request timed out. Check your internet connection and sign in again.')),15000);})
   ]);
   if(result.error)throw result.error;
@@ -111,6 +115,7 @@ async function loadBookings(){
  }finally{
   if(timer)clearTimeout(timer);
   if(refresh){refresh.disabled=false;refresh.textContent=lang==='en'?'Refresh bookings':'முன்பதிவுகளைப் புதுப்பிக்கவும்';}
+  const searchBtn=$('historySearchBtn');if(searchBtn){searchBtn.disabled=false;searchBtn.textContent=lang==='en'?'Search history':'வரலாற்றைத் தேடு';}
  }
 }
 async function deleteBooking(id){
@@ -143,7 +148,7 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function setAdminUi(session){
  const signedIn=!!session;
  $('email').disabled=signedIn;$('password').disabled=signedIn;$('loginBtn').disabled=signedIn;
- $('logoutBtn').classList.toggle('hidden',!signedIn);$('refreshBtn').classList.toggle('hidden',!signedIn);
+ $('logoutBtn').classList.toggle('hidden',!signedIn);$('refreshBtn').classList.toggle('hidden',!signedIn);$('historyTools').classList.toggle('hidden',!signedIn);
  if(signedIn){$('password').value='';loadBookings();}else $('bookingList').innerHTML='';
 }
 $('loginForm').addEventListener('submit',async e=>{
@@ -159,7 +164,14 @@ $('logoutBtn').onclick=async()=>{
  $('email').disabled=false;$('password').disabled=false;$('loginBtn').disabled=false;
  setAdminUi(null);showStatus($('adminStatus'),lang==='en'?'Signed out.':'வெளியேறிவிட்டீர்கள்.','ok');
 };
-$('refreshBtn').onclick=loadBookings;
+$('refreshBtn').onclick=()=>loadBookings();
+$('historySearchBtn').onclick=()=>{
+ const digits=$('historyPhone').value.replace(/\\D/g,'');
+ if(digits.length<4){showStatus($('adminStatus'),lang==='en'?'Enter at least 4 digits of the customer mobile number.':'வாடிக்கையாளர் மொபைல் எண்ணில் குறைந்தது 4 இலக்கங்களை உள்ளிடவும்.','err');return;}
+ $('historySearchBtn').disabled=true;$('historySearchBtn').textContent=lang==='en'?'Searching…':'தேடுகிறது…';
+ loadBookings(digits);
+};
+$('historyAllBtn').onclick=()=>{$('historyPhone').value='';loadBookings();};
 db.auth.getSession().then(({data})=>setAdminUi(data.session));
 $('refreshBtn').onclick=loadBookings;
 $('year').textContent=new Date().getFullYear();fillCategories();
