@@ -1,183 +1,25 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b5d">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b5d"><meta name="description" content="Mahalakshmi Service Centre — customer service booking and administration.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./msc-icon.svg" type="image/svg+xml">
 <title>Mahalakshmi Service Centre</title>
 <style>
-:root{--navy:#123b5d;--blue:#176b9b;--gold:#f2b84b;--bg:#f3f7fa;--ink:#172b3a;--muted:#647789;--line:#dce6ed;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:linear-gradient(120deg,#102f4b,#176b9b);color:white;padding:22px 16px 28px}
-.wrap{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:clamp(23px,4vw,34px);margin:0}.tag{color:#d9eaf5;margin:5px 0 0}
-.lang{display:flex;gap:6px}.lang button,.tab{border:1px solid #ffffff66;background:#ffffff16;color:white;border-radius:9px;padding:9px 12px;cursor:pointer}
-.lang button.active{background:white;color:var(--navy);font-weight:700}
-main{padding:20px 14px 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{background:var(--navy);border-color:var(--navy)}.tab.active{background:var(--gold);border-color:var(--gold);color:#34250b;font-weight:700}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px);box-shadow:0 8px 28px #173a5010}
-h2{margin:0 0 6px;color:var(--navy)}.sub{margin:0 0 20px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}label{font-weight:650;font-size:14px}
-input,select,textarea{width:100%;border:1px solid #cbd9e2;border-radius:9px;padding:12px;font:inherit;background:white;color:var(--ink)}textarea{min-height:94px;resize:vertical}
-input:focus,select:focus,textarea:focus{outline:2px solid #8dc8e7;border-color:var(--blue)}
-.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:750;font-size:15px;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}
-.note{font-size:13px;color:var(--muted);margin-top:12px}.status{padding:11px;border-radius:9px;margin-top:14px;display:none}.status.ok{display:block;background:#e8f7ee;color:#17633a}.status.err{display:block;background:#fff0ee;color:#a12e24}
-.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:14px 0 20px}.category{border:1px solid var(--line);border-radius:10px;padding:10px;background:#f9fbfd;font-size:13px}
-.adminrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.booking{border:1px solid var(--line);border-radius:10px;padding:13px;margin:9px 0}.booking strong{color:var(--navy)}.hidden{display:none!important}
-footer{text-align:center;color:var(--muted);padding:22px;font-size:13px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.top{align-items:flex-start}.panel{border-radius:12px}}
-</style>
-</head>
-<body>
-<header><div class="wrap top"><div><h1>Mahalakshmi Service Centre</h1><p class="tag" data-en="Sales • Service • Customer Support" data-ta="விற்பனை • சர்வீஸ் • வாடிக்கையாளர் சேவை">Sales • Service • Customer Support</p></div>
-<div class="lang"><button id="enBtn" class="active" type="button">English</button><button id="taBtn" type="button">தமிழ்</button></div></div></header>
-<main class="wrap">
-<div class="tabs"><button class="tab active" id="bookingTab" type="button" data-en="Service Booking" data-ta="சர்வீஸ் முன்பதிவு">Service Booking</button><button class="tab" id="adminTab" type="button" data-en="Admin" data-ta="நிர்வாகம்">Admin</button></div>
-<section class="panel" id="bookingPanel">
-<h2 data-en="Book a Service" data-ta="சர்வீஸ் பதிவு செய்யுங்கள்">Book a Service</h2>
-<p class="sub" data-en="Tell us about your product. All brands and models are welcome." data-ta="உங்கள் பொருள் விவரங்களை உள்ளிடுங்கள். அனைத்து பிராண்டுகள் மற்றும் மாடல்களுக்கும் சர்வீஸ் செய்யப்படும்.">Tell us about your product. All brands and models are welcome.</p>
-<div class="category-grid" id="categories"></div>
-<form id="bookingForm"><div class="grid">
-<div class="field"><label for="customer" data-en="Customer name *" data-ta="வாடிக்கையாளர் பெயர் *">Customer name *</label><input id="customer" required maxlength="100" autocomplete="name"></div>
-<div class="field"><label for="phone" data-en="Mobile number *" data-ta="மொபைல் எண் *">Mobile number *</label><input id="phone" required inputmode="tel" pattern="[0-9+() -]{8,18}" maxlength="18" autocomplete="tel"></div>
-<div class="field"><label for="category" data-en="Service category *" data-ta="சர்வீஸ் வகை *">Service category *</label><select id="category" required></select></div>
-<div class="field"><label for="product" data-en="Product name *" data-ta="பொருளின் பெயர் *">Product name *</label><input id="product" required placeholder="e.g. LED TV / Ceiling Fan"></div>
-<div class="field"><label for="brand" data-en="Brand *" data-ta="பிராண்ட் *">Brand *</label><input id="brand" required placeholder="e.g. Samsung, LG, Sony"></div>
-<div class="field"><label for="model" data-en="Model number (optional)" data-ta="மாடல் எண் (விருப்பம்)">Model number (optional)</label><input id="model" placeholder="Enter any model number"></div>
-<div class="field full"><label for="problem" data-en="Problem / service details *" data-ta="பிரச்சினை / சர்வீஸ் விவரம் *">Problem / service details *</label><textarea id="problem" required maxlength="1500"></textarea></div>
-<div class="field full"><label for="address" data-en="Full address *" data-ta="முழு முகவரி *">Full address *</label><textarea id="address" required maxlength="500" autocomplete="street-address"></textarea></div>
-</div><div style="margin-top:18px"><button class="primary" id="submitBtn" type="submit" data-en="Submit Booking" data-ta="முன்பதிவை சமர்ப்பிக்கவும்">Submit Booking</button></div><div class="status" id="formStatus" role="status"></div></form>
-<p class="note" data-en="We accept all brands and models. Our team will contact you to confirm the service." data-ta="அனைத்து பிராண்டுகள் மற்றும் மாடல்களும் ஏற்கப்படும். சர்வீஸை உறுதிப்படுத்த எங்கள் குழு தொடர்புகொள்ளும்.">We accept all brands and models. Our team will contact you to confirm the service.</p>
-</section>
-<section class="panel hidden" id="adminPanel">
-<h2 data-en="Admin Dashboard" data-ta="நிர்வாக டாஷ்போர்டு">Admin Dashboard</h2><p class="sub" data-en="Sign in with your Supabase admin account to view bookings." data-ta="முன்பதிவுகளைப் பார்க்க Supabase நிர்வாகக் கணக்கில் உள்நுழையவும்.">Sign in with your Supabase admin account to view bookings.</p>
-<form id="loginForm"><div class="grid"><div class="field"><label for="email">Admin email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div></div><div class="adminrow"><button class="primary" type="submit" id="loginBtn">Sign in</button><button class="primary hidden" type="button" id="logoutBtn">Sign out</button><button class="primary hidden" type="button" id="refreshBtn">Refresh bookings</button></div><div class="status" id="adminStatus" role="status"></div></form><div id="historyTools" class="adminrow hidden" style="align-items:end;border-top:1px solid var(--line);padding-top:14px;margin-top:16px">
-<div class="field" style="flex:1;min-width:190px"><label for="historyPhone" data-en="Search customer history by mobile number" data-ta="மொபைல் எண் மூலம் வாடிக்கையாளர் வரலாற்றைத் தேடுங்கள்">Search customer history by mobile number</label><input id="historyPhone" type="tel" inputmode="tel" maxlength="18" placeholder="Enter mobile number"></div>
-<button class="primary" type="button" id="historySearchBtn" data-en="Search history" data-ta="வரலாற்றைத் தேடு">Search history</button>
-<button class="primary" type="button" id="historyAllBtn" data-en="Show all bookings" data-ta="அனைத்து முன்பதிவுகளையும் காட்டு">Show all bookings</button>
-</div><div id="bookingList"></div>
-</section>
-</main><footer>© <span id="year"></span> Mahalakshmi Service Centre</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL='https://clauzmqxpyugjcdowofp.supabase.co';
-const SUPABASE_KEY='sb_publishable_-gEx0twwGBOWnrVNUYAW-A_OGh-0_80';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const cats=[
-['Electrical','மின்சாரப் பொருட்கள்'],['Air Conditioner (AC)','ஏர் கண்டிஷனர் (AC)'],['Washing Machine','வாஷிங் மெஷின்'],['Refrigerator','குளிர்சாதனப் பெட்டி'],['Television (TV)','தொலைக்காட்சி (TV)'],['Fan','விசிறி'],['Water Heater / Geyser','வாட்டர் ஹீட்டர்'],['Lighting','விளக்குகள்'],['Switches & Sockets','சுவிட்ச் & சாக்கெட்'],['Water Pump / Motor','தண்ணீர் பம்ப் / மோட்டார்'],['Microwave Oven','மைக்ரோவேவ் ஓவன்'],['Mixer Grinder','மிக்ஸி'],['Home Appliances','வீட்டு உபயோகப் பொருட்கள்'],['Computer','கணினி'],['Mobile','மொபைல்'],['Plumbing','குழாய் வேலை'],['Accessories','உதிரிபாகங்கள்'],['Other','மற்றவை']
-];
-let lang='en';
-const $=id=>document.getElementById(id);
-function setLanguage(next){lang=next;$('enBtn').classList.toggle('active',lang==='en');$('taBtn').classList.toggle('active',lang==='ta');document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);fillCategories();$('product').placeholder=lang==='en'?'e.g. LED TV / Ceiling Fan':'உதா: LED TV / Ceiling Fan';$('brand').placeholder=lang==='en'?'e.g. Samsung, LG, Sony':'உதா: Samsung, LG, Sony';}
-function fillCategories(){const select=$('category');const old=select.value;select.innerHTML='<option value="">'+(lang==='en'?'Select category':'வகையைத் தேர்வு செய்யவும்')+'</option>'+cats.map(c=>'<option value="'+c[0]+'">'+(lang==='en'?c[0]:c[1])+'</option>').join('');if(old)select.value=old;$('categories').innerHTML=cats.map(c=>'<div class="category">'+(lang==='en'?c[0]:c[1])+'</div>').join('');}
-function showStatus(el,msg,type){el.textContent=msg;el.className='status '+type;}
-$('enBtn').onclick=()=>setLanguage('en');$('taBtn').onclick=()=>setLanguage('ta');
-$('bookingTab').onclick=()=>switchTab('booking');$('adminTab').onclick=()=>switchTab('admin');
-function switchTab(tab){$('bookingPanel').classList.toggle('hidden',tab!=='booking');$('adminPanel').classList.toggle('hidden',tab!=='admin');$('bookingTab').classList.toggle('active',tab==='booking');$('adminTab').classList.toggle('active',tab==='admin');}
-$('bookingForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('submitBtn'),status=$('formStatus');btn.disabled=true;btn.textContent=lang==='en'?'Submitting…':'சமர்ப்பிக்கப்படுகிறது…';status.className='status';
-const data={customer_name:$('customer').value.trim(),phone:$('phone').value.trim(),product_name:$('product').value.trim()+' | Model: '+($('model').value.trim()||'Not provided')+' | Category: '+$('category').value,brand_name:$('brand').value.trim(),problem:$('problem').value.trim(),address:$('address').value.trim(),booking_status:'New'};
-try{const {data:created,error}=await db.from('service_bookings').insert(data).select('id').single();if(error)throw error;$('bookingForm').reset();const bookingRef=created?.id?String(created.id).slice(0,8).toUpperCase():'MSC';showStatus(status,lang==='en'?'Booking submitted successfully! Your Booking ID: '+bookingRef+'. Please save this ID. We will contact you soon.':'முன்பதிவு வெற்றிகரமாக பதிவு செய்யப்பட்டது! உங்கள் Booking ID: '+bookingRef+'. இந்த எண்ணைச் சேமித்து வைக்கவும். விரைவில் தொடர்புகொள்கிறோம்.','ok');}
-catch(err){console.error(err);showStatus(status,(lang==='en'?'Could not submit booking: ':'முன்பதிவு செய்ய முடியவில்லை: ')+(err.message||'Please check database access settings.'),'err');}
-finally{btn.disabled=false;btn.textContent=lang==='en'?'Submit Booking':'முன்பதிவை சமர்ப்பிக்கவும்';}});
-async function loadBookings(phoneSearch=''){
- const list=$('bookingList'), refresh=$('refreshBtn');
- if(!list)return;
- list.textContent=lang==='en'?'Loading bookings…':'முன்பதிவுகள் ஏற்றப்படுகின்றன…';
- if(refresh){refresh.disabled=true;refresh.textContent=lang==='en'?'Loading…':'ஏற்றப்படுகிறது…';}
- let timer;
- try{
-  const result=await Promise.race([
-   (()=>{let q=db.from('service_bookings').select('*').order('created_at',{ascending:false}).limit(100);if(phoneSearch)q=q.ilike('phone','%'+phoneSearch+'%');return q;})(),
-   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Request timed out. Check your internet connection and sign in again.')),15000);})
-  ]);
-  if(result.error)throw result.error;
-  const data=result.data||[];
-  if(!data.length){list.textContent=phoneSearch?(lang==='en'?'No booking history found for this mobile number.':'இந்த மொபைல் எண்ணுக்கு முன்பதிவு வரலாறு கிடைக்கவில்லை.'): (lang==='en'?'No bookings yet.':'இதுவரை முன்பதிவுகள் இல்லை.');return;}
-  const statusLabels=lang==='en'
-   ? {'Pending':'Pending','Accepted':'Accepted','In Progress':'In Progress','Completed':'Completed','Rejected':'Rejected'}
-   : {'Pending':'நிலுவையில்','Accepted':'ஏற்கப்பட்டது','In Progress':'வேலை நடைபெறுகிறது','Completed':'முடிந்தது','Rejected':'நிராகரிக்கப்பட்டது'};
-  list.innerHTML=data.map(b=>{
-   const raw=String(b.booking_status||'Pending').trim().toLowerCase();
-   const selected=raw==='new'?'Pending':raw==='accepted'?'Accepted':raw==='in progress'?'In Progress':raw==='completed'?'Completed':raw==='rejected'?'Rejected':'Pending';
-   const options=['Pending','Accepted','In Progress','Completed','Rejected'].map(s=>'<option value="'+s+'" '+(selected===s?'selected':'')+'>'+statusLabels[s]+'</option>').join('');
-   const ref=String(b.id||'').slice(0,8).toUpperCase();
-   const waPhone=String(b.phone||'').replace(/\\D/g,'').replace(/^0/,'');
-   const waMessage=(lang==='en'?'Hello '+(b.customer_name||'')+', your Mahalakshmi Service Centre booking reference is '+ref+'. Current status: '+selected+'. For help call 8072210708.':'வணக்கம் '+(b.customer_name||'')+', Mahalakshmi Service Centre முன்பதிவு குறிப்பு எண்: '+ref+'. தற்போதைய நிலை: '+statusLabels[selected]+'. உதவிக்கு 8072210708 என்ற எண்ணை அழைக்கவும்.');
-   return '<article class="booking"><strong>'+escapeHtml(b.customer_name||'Customer')+'</strong> · '+escapeHtml(b.phone||'')+
-    '<p><b>Reference:</b> '+escapeHtml(ref)+'</p><p>'+escapeHtml(b.product_name||'')+' — '+escapeHtml(b.brand_name||'')+'</p><p>'+escapeHtml(b.problem||'')+'</p><p><b>'+(lang==='en'?'Address: ':'முகவரி: ')+'</b>'+escapeHtml(b.address||'')+'</p>'+
-    '<small>'+escapeHtml(statusLabels[selected])+' · '+(b.created_at?new Date(b.created_at).toLocaleString():'')+'</small>'+
-    '<div class="adminrow"><select aria-label="Booking status" data-status-for="'+escapeHtml(b.id)+'">'+options+'</select>'+
-    '<button class="primary" type="button" data-update-id="'+escapeHtml(b.id)+'">'+(lang==='en'?'Update status':'நிலையை மாற்று')+'</button>'+
-    (waPhone.length>=10?'<button class="primary" type="button" data-wa-phone="'+escapeHtml(waPhone)+'" data-wa-message="'+escapeHtml(waMessage)+'">'+(lang==='en'?'WhatsApp customer':'வாட்ஸ்அப் வாடிக்கையாளர்')+'</button>':'')+
-    '<button type="button" data-delete-id="'+escapeHtml(b.id)+'" style="background:#a12e24;color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:750;cursor:pointer">'+(lang==='en'?'Delete booking':'முன்பதிவை நீக்கு')+'</button></div></article>';
-  }).join('');
-  list.querySelectorAll('[data-update-id]').forEach(btn=>btn.addEventListener('click',()=>updateBookingStatus(btn.dataset.updateId)));
-  list.querySelectorAll('[data-wa-phone]').forEach(btn=>btn.addEventListener('click',()=>window.open('https://wa.me/'+btn.dataset.waPhone+'?text='+encodeURIComponent(btn.dataset.waMessage),'_blank','noopener')));
-  list.querySelectorAll('[data-delete-id]').forEach(btn=>btn.addEventListener('click',()=>deleteBooking(btn.dataset.deleteId)));
- }catch(err){
-  console.error('loadBookings failed:',err);
-  const message=err.message||'Unknown error';
-  list.textContent=(lang==='en'?'Could not load bookings: ':'முன்பதிவுகளை ஏற்ற முடியவில்லை: ')+message;
-  showStatus($('adminStatus'),(lang==='en'?'Booking load failed: ':'முன்பதிவுகள் ஏற்றப்படவில்லை: ')+message,'err');
- }finally{
-  if(timer)clearTimeout(timer);
-  if(refresh){refresh.disabled=false;refresh.textContent=lang==='en'?'Refresh bookings':'முன்பதிவுகளைப் புதுப்பிக்கவும்';}
-  const searchBtn=$('historySearchBtn');if(searchBtn){searchBtn.disabled=false;searchBtn.textContent=lang==='en'?'Search history':'வரலாற்றைத் தேடு';}
- }
-}
-async function deleteBooking(id){
- const promptText=lang==='en'
-  ? 'Are you sure you want to permanently delete this booking? This cannot be undone.'
-  : 'இந்த முன்பதிவை நிரந்தரமாக நீக்க வேண்டுமா? இதை மீண்டும் பெற முடியாது.';
- if(!window.confirm(promptText))return;
- const btn=$('bookingList').querySelector('[data-delete-id="'+CSS.escape(id)+'"]');
- if(btn){btn.disabled=true;btn.textContent=lang==='en'?'Deleting…':'நீக்கப்படுகிறது…';}
- const {error}=await db.from('service_bookings').delete().eq('id',id);
- if(error){
-  if(btn){btn.disabled=false;btn.textContent=lang==='en'?'Delete booking':'முன்பதிவை நீக்கு';}
-  showStatus($('adminStatus'),(lang==='en'?'Booking delete failed: ':'முன்பதிவை நீக்க முடியவில்லை: ')+error.message,'err');
-  return;
- }
- showStatus($('adminStatus'),lang==='en'?'Booking deleted.':'முன்பதிவு நீக்கப்பட்டது.','ok');
- await loadBookings();
-}
-async function updateBookingStatus(id){
- const select=$('bookingList').querySelector('[data-status-for="'+CSS.escape(id)+'"]');
- if(!select)return;
- const btn=$('bookingList').querySelector('[data-update-id="'+CSS.escape(id)+'"]');btn.disabled=true;
- const {error}=await db.from('service_bookings').update({booking_status:select.value}).eq('id',id);
- btn.disabled=false;
- if(error){showStatus($('adminStatus'),(lang==='en'?'Status update failed: ':'நிலை மாற்றம் தோல்வியடைந்தது: ')+error.message,'err');return;}
- showStatus($('adminStatus'),lang==='en'?'Booking status updated.':'முன்பதிவு நிலை மாற்றப்பட்டது.','ok');
- await loadBookings();
-}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function setAdminUi(session){
- const signedIn=!!session;
- $('email').disabled=signedIn;$('password').disabled=signedIn;$('loginBtn').disabled=signedIn;
- $('logoutBtn').classList.toggle('hidden',!signedIn);$('refreshBtn').classList.toggle('hidden',!signedIn);$('historyTools').classList.toggle('hidden',!signedIn);
- if(signedIn){$('password').value='';loadBookings();}else $('bookingList').innerHTML='';
-}
-$('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();const btn=$('loginBtn');btn.disabled=true;
- const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});
- btn.disabled=false;
- if(error){showStatus($('adminStatus'),error.message,'err');return;}
- showStatus($('adminStatus'),lang==='en'?'Signed in successfully.':'வெற்றிகரமாக உள்நுழைந்துவிட்டீர்கள்.','ok');setAdminUi(data.session);
-});
-$('logoutBtn').onclick=async()=>{
- const {error}=await db.auth.signOut();
- if(error){showStatus($('adminStatus'),error.message,'err');return;}
- $('email').disabled=false;$('password').disabled=false;$('loginBtn').disabled=false;
- setAdminUi(null);showStatus($('adminStatus'),lang==='en'?'Signed out.':'வெளியேறிவிட்டீர்கள்.','ok');
-};
-$('refreshBtn').onclick=()=>loadBookings();
-$('historySearchBtn').onclick=()=>{
- const digits=$('historyPhone').value.replace(/\\D/g,'');
- if(digits.length<4){showStatus($('adminStatus'),lang==='en'?'Enter at least 4 digits of the customer mobile number.':'வாடிக்கையாளர் மொபைல் எண்ணில் குறைந்தது 4 இலக்கங்களை உள்ளிடவும்.','err');return;}
- $('historySearchBtn').disabled=true;$('historySearchBtn').textContent=lang==='en'?'Searching…':'தேடுகிறது…';
- loadBookings(digits);
-};
-$('historyAllBtn').onclick=()=>{$('historyPhone').value='';loadBookings();};
-db.auth.getSession().then(({data})=>setAdminUi(data.session));
-$('refreshBtn').onclick=loadBookings;
-$('year').textContent=new Date().getFullYear();fillCategories();
-</script></body></html>
+:root{color-scheme:light;--navy:#123b5d;--blue:#176b9b;--gold:#f2b84b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#edf5fa,#fff8e9);font:16px system-ui,sans-serif;color:#173044;display:grid;place-items:center;padding:22px}
+main{width:min(100%,520px);text-align:center;background:white;border:1px solid #dce6ed;border-radius:22px;padding:30px 22px;box-shadow:0 14px 40px #123b5d18}
+.logo{width:82px;height:82px;margin:0 auto 16px}h1{font-size:clamp(25px,6vw,34px);color:var(--navy);margin:0}p{color:#617789;line-height:1.6;margin:10px 0 24px}
+a{display:block;text-decoration:none;border-radius:12px;padding:15px;margin:12px 0;font-weight:750}.customer{background:var(--blue);color:white}.admin{background:#fff4d8;color:#533a09;border:1px solid #f2d38b}
+small{display:block;color:#7b8b97;margin-top:22px}
+</style></head>
+<body><main>
+<img class="logo" src="./msc-icon.svg" alt="MSC">
+<h1>Mahalakshmi Service Centre</h1>
+<p>Welcome • வரவேற்கிறோம்<br>Choose the service you need.</p>
+<a class="customer" href="./customer.html">Customer App · வாடிக்கையாளர்</a>
+<a class="admin" href="./admin.html">Admin Dashboard · நிர்வாகம்</a>
+<small>Sales • Service • Customer Support</small>
+</main>
+<script>if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}</script>
+</body></html>
