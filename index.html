@@ -90,7 +90,7 @@ async function loadBookings(phoneSearch=''){
   ]);
   if(result.error)throw result.error;
   const data=result.data||[];
-  if(!data.length){list.textContent=lang==='en'?'No bookings yet.':'இதுவரை முன்பதிவுகள் இல்லை.';return;}
+  if(!data.length){list.textContent=phoneSearch?(lang==='en'?'No booking history found for this mobile number.':'இந்த மொபைல் எண்ணுக்கு முன்பதிவு வரலாறு கிடைக்கவில்லை.'): (lang==='en'?'No bookings yet.':'இதுவரை முன்பதிவுகள் இல்லை.');return;}
   const statusLabels=lang==='en'
    ? {'Pending':'Pending','In Progress':'In Progress','Completed':'Completed'}
    : {'Pending':'நிலுவையில்','In Progress':'வேலை நடைபெறுகிறது','Completed':'முடிந்தது'};
