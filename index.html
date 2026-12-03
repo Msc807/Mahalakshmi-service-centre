@@ -74,20 +74,38 @@ try{const {error}=await db.from('service_bookings').insert(data);if(error)throw 
 catch(err){console.error(err);showStatus(status,(lang==='en'?'Could not submit booking: ':'முன்பதிவு செய்ய முடியவில்லை: ')+(err.message||'Please check database access settings.'),'err');}
 finally{btn.disabled=false;btn.textContent=lang==='en'?'Submit Booking':'முன்பதிவை சமர்ப்பிக்கவும்';}});
 async function loadBookings(){
- const list=$('bookingList');list.textContent=lang==='en'?'Loading bookings…':'முன்பதிவுகள் ஏற்றப்படுகின்றன…';
- const {data,error}=await db.from('service_bookings').select('*').order('created_at',{ascending:false}).limit(100);
- if(error){list.textContent=(lang==='en'?'Could not load bookings: ':'முன்பதிவுகளை ஏற்ற முடியவில்லை: ')+error.message;return;}
- if(!data.length){list.textContent=lang==='en'?'No bookings yet.':'இதுவரை முன்பதிவுகள் இல்லை.';return;}
- list.innerHTML=data.map(b=>{
-  const current=b.booking_status||'New', selected=current==='New'?'Pending':current;
-  const options=['Pending','In Progress','Completed'].map(s=>'<option value="'+s+'" '+(selected===s?'selected':'')+'>'+s+'</option>').join('');
-  return '<article class="booking"><strong>'+escapeHtml(b.customer_name||'Customer')+'</strong> · '+escapeHtml(b.phone||'')+
-   '<p>'+escapeHtml(b.product_name||'')+' — '+escapeHtml(b.brand_name||'')+'</p><p>'+escapeHtml(b.problem||'')+'</p><p>'+escapeHtml(b.address||'')+'</p>'+
-   '<small>'+escapeHtml(current)+' · '+(b.created_at?new Date(b.created_at).toLocaleString():'')+'</small>'+
-   '<div class="adminrow"><select aria-label="Booking status" data-status-for="'+escapeHtml(b.id)+'">'+options+'</select>'+
-   '<button class="primary" type="button" data-update-id="'+escapeHtml(b.id)+'">'+(lang==='en'?'Update status':'நிலையை மாற்று')+'</button></div></article>';
- }).join('');
- list.querySelectorAll('[data-update-id]').forEach(btn=>btn.addEventListener('click',()=>updateBookingStatus(btn.dataset.updateId)));
+ const list=$('bookingList'), refresh=$('refreshBtn');
+ if(!list)return;
+ list.textContent=lang==='en'?'Loading bookings…':'முன்பதிவுகள் ஏற்றப்படுகின்றன…';
+ if(refresh){refresh.disabled=true;refresh.textContent=lang==='en'?'Loading…':'ஏற்றப்படுகிறது…';}
+ let timer;
+ try{
+  const result=await Promise.race([
+   db.from('service_bookings').select('*').order('created_at',{ascending:false}).limit(100),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Request timed out. Check your internet connection and sign in again.')),15000);})
+  ]);
+  if(result.error)throw result.error;
+  const data=result.data||[];
+  if(!data.length){list.textContent=lang==='en'?'No bookings yet.':'இதுவரை முன்பதிவுகள் இல்லை.';return;}
+  list.innerHTML=data.map(b=>{
+   const current=b.booking_status||'New', selected=current==='New'?'Pending':current;
+   const options=['Pending','In Progress','Completed'].map(s=>'<option value="'+s+'" '+(selected===s?'selected':'')+'>'+s+'</option>').join('');
+   return '<article class="booking"><strong>'+escapeHtml(b.customer_name||'Customer')+'</strong> · '+escapeHtml(b.phone||'')+
+    '<p>'+escapeHtml(b.product_name||'')+' — '+escapeHtml(b.brand_name||'')+'</p><p>'+escapeHtml(b.problem||'')+'</p><p>'+escapeHtml(b.address||'')+'</p>'+
+    '<small>'+escapeHtml(current)+' · '+(b.created_at?new Date(b.created_at).toLocaleString():'')+'</small>'+
+    '<div class="adminrow"><select aria-label="Booking status" data-status-for="'+escapeHtml(b.id)+'">'+options+'</select>'+
+    '<button class="primary" type="button" data-update-id="'+escapeHtml(b.id)+'">'+(lang==='en'?'Update status':'நிலையை மாற்று')+'</button></div></article>';
+  }).join('');
+  list.querySelectorAll('[data-update-id]').forEach(btn=>btn.addEventListener('click',()=>updateBookingStatus(btn.dataset.updateId)));
+ }catch(err){
+  console.error('loadBookings failed:',err);
+  const message=err.message||'Unknown error';
+  list.textContent=(lang==='en'?'Could not load bookings: ':'முன்பதிவுகளை ஏற்ற முடியவில்லை: ')+message;
+  showStatus($('adminStatus'),(lang==='en'?'Booking load failed: ':'முன்பதிவுகள் ஏற்றப்படவில்லை: ')+message,'err');
+ }finally{
+  if(timer)clearTimeout(timer);
+  if(refresh){refresh.disabled=false;refresh.textContent=lang==='en'?'Refresh bookings':'முன்பதிவுகளைப் புதுப்பிக்கவும்';}
+ }
 }
 async function updateBookingStatus(id){
  const select=$('bookingList').querySelector('[data-status-for="'+CSS.escape(id)+'"]');
