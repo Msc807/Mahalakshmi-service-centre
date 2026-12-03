@@ -92,20 +92,25 @@ async function loadBookings(phoneSearch=''){
   const data=result.data||[];
   if(!data.length){list.textContent=phoneSearch?(lang==='en'?'No booking history found for this mobile number.':'இந்த மொபைல் எண்ணுக்கு முன்பதிவு வரலாறு கிடைக்கவில்லை.'): (lang==='en'?'No bookings yet.':'இதுவரை முன்பதிவுகள் இல்லை.');return;}
   const statusLabels=lang==='en'
-   ? {'Pending':'Pending','In Progress':'In Progress','Completed':'Completed'}
-   : {'Pending':'நிலுவையில்','In Progress':'வேலை நடைபெறுகிறது','Completed':'முடிந்தது'};
+   ? {'Pending':'Pending','Accepted':'Accepted','In Progress':'In Progress','Completed':'Completed','Rejected':'Rejected'}
+   : {'Pending':'நிலுவையில்','Accepted':'ஏற்கப்பட்டது','In Progress':'வேலை நடைபெறுகிறது','Completed':'முடிந்தது','Rejected':'நிராகரிக்கப்பட்டது'};
   list.innerHTML=data.map(b=>{
    const raw=String(b.booking_status||'Pending').trim().toLowerCase();
-   const selected=raw==='new'?'Pending':raw==='in progress'?'In Progress':raw==='completed'?'Completed':'Pending';
-   const options=['Pending','In Progress','Completed'].map(s=>'<option value="'+s+'" '+(selected===s?'selected':'')+'>'+statusLabels[s]+'</option>').join('');
+   const selected=raw==='new'?'Pending':raw==='accepted'?'Accepted':raw==='in progress'?'In Progress':raw==='completed'?'Completed':raw==='rejected'?'Rejected':'Pending';
+   const options=['Pending','Accepted','In Progress','Completed','Rejected'].map(s=>'<option value="'+s+'" '+(selected===s?'selected':'')+'>'+statusLabels[s]+'</option>').join('');
+   const ref=String(b.id||'').slice(0,8).toUpperCase();
+   const waPhone=String(b.phone||'').replace(/\\D/g,'').replace(/^0/,'');
+   const waMessage=(lang==='en'?'Hello '+(b.customer_name||'')+', your Mahalakshmi Service Centre booking reference is '+ref+'. Current status: '+selected+'. For help call 8072210708.':'வணக்கம் '+(b.customer_name||'')+', Mahalakshmi Service Centre முன்பதிவு குறிப்பு எண்: '+ref+'. தற்போதைய நிலை: '+statusLabels[selected]+'. உதவிக்கு 8072210708 என்ற எண்ணை அழைக்கவும்.');
    return '<article class="booking"><strong>'+escapeHtml(b.customer_name||'Customer')+'</strong> · '+escapeHtml(b.phone||'')+
-    '<p>'+escapeHtml(b.product_name||'')+' — '+escapeHtml(b.brand_name||'')+'</p><p>'+escapeHtml(b.problem||'')+'</p><p>'+escapeHtml(b.address||'')+'</p>'+
+    '<p><b>Reference:</b> '+escapeHtml(ref)+'</p><p>'+escapeHtml(b.product_name||'')+' — '+escapeHtml(b.brand_name||'')+'</p><p>'+escapeHtml(b.problem||'')+'</p><p><b>'+(lang==='en'?'Address: ':'முகவரி: ')+'</b>'+escapeHtml(b.address||'')+'</p>'+
     '<small>'+escapeHtml(statusLabels[selected])+' · '+(b.created_at?new Date(b.created_at).toLocaleString():'')+'</small>'+
     '<div class="adminrow"><select aria-label="Booking status" data-status-for="'+escapeHtml(b.id)+'">'+options+'</select>'+
     '<button class="primary" type="button" data-update-id="'+escapeHtml(b.id)+'">'+(lang==='en'?'Update status':'நிலையை மாற்று')+'</button>'+
+    (waPhone.length>=10?'<button class="primary" type="button" data-wa-phone="'+escapeHtml(waPhone)+'" data-wa-message="'+escapeHtml(waMessage)+'">'+(lang==='en'?'WhatsApp customer':'வாட்ஸ்அப் வாடிக்கையாளர்')+'</button>':'')+
     '<button type="button" data-delete-id="'+escapeHtml(b.id)+'" style="background:#a12e24;color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:750;cursor:pointer">'+(lang==='en'?'Delete booking':'முன்பதிவை நீக்கு')+'</button></div></article>';
   }).join('');
   list.querySelectorAll('[data-update-id]').forEach(btn=>btn.addEventListener('click',()=>updateBookingStatus(btn.dataset.updateId)));
+  list.querySelectorAll('[data-wa-phone]').forEach(btn=>btn.addEventListener('click',()=>window.open('https://wa.me/'+btn.dataset.waPhone+'?text='+encodeURIComponent(btn.dataset.waMessage),'_blank','noopener')));
   list.querySelectorAll('[data-delete-id]').forEach(btn=>btn.addEventListener('click',()=>deleteBooking(btn.dataset.deleteId)));
  }catch(err){
   console.error('loadBookings failed:',err);
