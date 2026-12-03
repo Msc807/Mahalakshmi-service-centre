@@ -87,12 +87,16 @@ async function loadBookings(){
   if(result.error)throw result.error;
   const data=result.data||[];
   if(!data.length){list.textContent=lang==='en'?'No bookings yet.':'இதுவரை முன்பதிவுகள் இல்லை.';return;}
+  const statusLabels=lang==='en'
+   ? {'Pending':'Pending','In Progress':'In Progress','Completed':'Completed'}
+   : {'Pending':'நிலுவையில்','In Progress':'வேலை நடைபெறுகிறது','Completed':'முடிந்தது'};
   list.innerHTML=data.map(b=>{
-   const current=b.booking_status||'New', selected=current==='New'?'Pending':current;
-   const options=['Pending','In Progress','Completed'].map(s=>'<option value="'+s+'" '+(selected===s?'selected':'')+'>'+s+'</option>').join('');
+   const raw=String(b.booking_status||'Pending').trim().toLowerCase();
+   const selected=raw==='new'?'Pending':raw==='in progress'?'In Progress':raw==='completed'?'Completed':'Pending';
+   const options=['Pending','In Progress','Completed'].map(s=>'<option value="'+s+'" '+(selected===s?'selected':'')+'>'+statusLabels[s]+'</option>').join('');
    return '<article class="booking"><strong>'+escapeHtml(b.customer_name||'Customer')+'</strong> · '+escapeHtml(b.phone||'')+
     '<p>'+escapeHtml(b.product_name||'')+' — '+escapeHtml(b.brand_name||'')+'</p><p>'+escapeHtml(b.problem||'')+'</p><p>'+escapeHtml(b.address||'')+'</p>'+
-    '<small>'+escapeHtml(current)+' · '+(b.created_at?new Date(b.created_at).toLocaleString():'')+'</small>'+
+    '<small>'+escapeHtml(statusLabels[selected])+' · '+(b.created_at?new Date(b.created_at).toLocaleString():'')+'</small>'+
     '<div class="adminrow"><select aria-label="Booking status" data-status-for="'+escapeHtml(b.id)+'">'+options+'</select>'+
     '<button class="primary" type="button" data-update-id="'+escapeHtml(b.id)+'">'+(lang==='en'?'Update status':'நிலையை மாற்று')+'</button></div></article>';
   }).join('');
