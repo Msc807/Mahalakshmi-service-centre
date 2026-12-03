@@ -98,9 +98,11 @@ async function loadBookings(){
     '<p>'+escapeHtml(b.product_name||'')+' — '+escapeHtml(b.brand_name||'')+'</p><p>'+escapeHtml(b.problem||'')+'</p><p>'+escapeHtml(b.address||'')+'</p>'+
     '<small>'+escapeHtml(statusLabels[selected])+' · '+(b.created_at?new Date(b.created_at).toLocaleString():'')+'</small>'+
     '<div class="adminrow"><select aria-label="Booking status" data-status-for="'+escapeHtml(b.id)+'">'+options+'</select>'+
-    '<button class="primary" type="button" data-update-id="'+escapeHtml(b.id)+'">'+(lang==='en'?'Update status':'நிலையை மாற்று')+'</button></div></article>';
+    '<button class="primary" type="button" data-update-id="'+escapeHtml(b.id)+'">'+(lang==='en'?'Update status':'நிலையை மாற்று')+'</button>'+
+    '<button type="button" data-delete-id="'+escapeHtml(b.id)+'" style="background:#a12e24;color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:750;cursor:pointer">'+(lang==='en'?'Delete booking':'முன்பதிவை நீக்கு')+'</button></div></article>';
   }).join('');
   list.querySelectorAll('[data-update-id]').forEach(btn=>btn.addEventListener('click',()=>updateBookingStatus(btn.dataset.updateId)));
+  list.querySelectorAll('[data-delete-id]').forEach(btn=>btn.addEventListener('click',()=>deleteBooking(btn.dataset.deleteId)));
  }catch(err){
   console.error('loadBookings failed:',err);
   const message=err.message||'Unknown error';
@@ -110,6 +112,22 @@ async function loadBookings(){
   if(timer)clearTimeout(timer);
   if(refresh){refresh.disabled=false;refresh.textContent=lang==='en'?'Refresh bookings':'முன்பதிவுகளைப் புதுப்பிக்கவும்';}
  }
+}
+async function deleteBooking(id){
+ const promptText=lang==='en'
+  ? 'Are you sure you want to permanently delete this booking? This cannot be undone.'
+  : 'இந்த முன்பதிவை நிரந்தரமாக நீக்க வேண்டுமா? இதை மீண்டும் பெற முடியாது.';
+ if(!window.confirm(promptText))return;
+ const btn=$('bookingList').querySelector('[data-delete-id="'+CSS.escape(id)+'"]');
+ if(btn){btn.disabled=true;btn.textContent=lang==='en'?'Deleting…':'நீக்கப்படுகிறது…';}
+ const {error}=await db.from('service_bookings').delete().eq('id',id);
+ if(error){
+  if(btn){btn.disabled=false;btn.textContent=lang==='en'?'Delete booking':'முன்பதிவை நீக்கு';}
+  showStatus($('adminStatus'),(lang==='en'?'Booking delete failed: ':'முன்பதிவை நீக்க முடியவில்லை: ')+error.message,'err');
+  return;
+ }
+ showStatus($('adminStatus'),lang==='en'?'Booking deleted.':'முன்பதிவு நீக்கப்பட்டது.','ok');
+ await loadBookings();
 }
 async function updateBookingStatus(id){
  const select=$('bookingList').querySelector('[data-status-for="'+CSS.escape(id)+'"]');
