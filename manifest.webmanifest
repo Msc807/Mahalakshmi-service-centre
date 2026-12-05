@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Mahalakshmi Service Centre",
   "short_name": "MSC Service",
-  "description": "Customer service booking and administration",
+  "description": "Customer complaint registration and service tracking",
   "lang": "en-IN",
   "start_url": "./customer.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f7fa",
-  "theme_color": "#123b5d",
+  "background_color": "#dfdbe0",
+  "theme_color": "#918d2e",
   "icons": [
     {"src": "./msc-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
   ]
